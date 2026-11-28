@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Nuevo Puesto', ~{::section})}">
+<body>
+<section>
+  <div class="card" style="max-width: 780px; margin: 0 auto;">
+    <div class="card-header">
+      <h3 class="card-title"><i class="bi bi-shop"></i> Registrar Nuevo Puesto</h3>
+      <a th:href="@{/mercado}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver
+      </a>
+    </div>
+
+    <div th:if="${error != null}"
+         th:text="${error}"
+         style="background: #fee2e2; color: #991b1b; padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600;">
+    </div>
+
+    <form th:action="@{/mercado/guardar-puesto}" th:object="${puesto}" method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="codigo">Código del Puesto *</label>
+          <input type="text" id="codigo" th:field="*{codigo}" maxlength="50"
+                 placeholder="Ej: P-001" required>
+        </div>
+
+        <div class="form-group">
+          <label for="sectorId">Sector *</label>
+          <select id="sectorId" name="sectorId" required>
+            <option value="">-- Seleccionar --</option>
+            <option th:each="s : ${sectores}" th:value="${s.id}"
+                    th:text="${s.nombre + (s.area != null ? ' (' + s.area.nombre + ')' : '')}">
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="categoria">Categoría / Rubro del Puesto *</label>
+          <input type="text" id="categoria" th:field="*{categoria}" list="listaCategorias"
+                 maxlength="80" placeholder="Ej: Carnes, Verduras, Frutas, Quesos..." required>
+          <datalist id="listaCategorias">
+            <option value="Carnes"></option>
+            <option value="Verduras"></option>
+            <option value="Frutas"></option>
+            <option value="Quesos y Lácteos"></option>
+            <option value="Abarrotes"></option>
+            <option value="Comidas y Jugos"></option>
+            <option value="Ropa y Calzado"></option>
+            <option value="Otros"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <a th:href="@{/mercado}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save-fill"></i> Guardar Puesto
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+</body>
+</html>

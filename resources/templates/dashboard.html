@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Panel Principal', ~{::section})}">
+<body>
+<section th:with="rolActual=${session.usuario != null and session.usuario.rol != null ? #strings.toUpperCase(session.usuario.rol.nombre) : (session.rol != null ? #strings.toUpperCase(session.rol.toString()) : '')},
+                  nombreActual=${session.usuario != null ? (session.usuario.nombreCompleto != null ? session.usuario.nombreCompleto : session.usuario.username) : 'Usuario'}">
+
+  <style>
+    .sigmud-hero {
+      background: linear-gradient(135deg, #0b1f3a 0%, #143663 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 1.65rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 20px rgba(11, 31, 58, 0.14);
+    }
+    .sigmud-hero-left { display: flex; align-items: center; gap: 1.25rem; }
+    .sigmud-hero-logo {
+      width: 68px; height: 68px; min-width: 68px; background: #ffffff;
+      border-radius: 14px; padding: 6px; display: flex; align-items: center; justify-content: center;
+    }
+    .sigmud-hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .sigmud-hero-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #fde047; text-transform: uppercase; display: block; margin-bottom: 0.25rem; }
+    .sigmud-hero-title { font-size: 1.45rem; font-weight: 800; margin: 0 0 0.25rem 0; color: #ffffff; }
+    .sigmud-hero-sub { font-size: 0.85rem; color: #cbd5e1; margin: 0; }
+    .sigmud-hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .sigmud-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.15rem; margin-bottom: 1.5rem; }
+    .sigmud-kpi-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid #0b1f3a;
+      border-radius: 12px; padding: 1.25rem 1.35rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .sigmud-kpi-val { font-size: 1.85rem; font-weight: 800; color: #0b1f3a; line-height: 1.1; }
+    .sigmud-kpi-lbl { font-size: 0.82rem; color: #64748b; margin-top: 0.35rem; font-weight: 500; }
+    .sigmud-kpi-ico { width: 44px; height: 44px; border-radius: 10px; background: #eff6ff; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+    .sigmud-quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .sigmud-quick-card {
+      display: flex; align-items: center; gap: 0.85rem; padding: 1.05rem 1.25rem;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      color: #0b1f3a; font-weight: 700; font-size: 0.92rem; text-decoration: none; transition: all 0.18s ease;
+    }
+    .sigmud-quick-card:hover { background: #eff6ff; border-color: #0284c7; transform: translateY(-2px); }
+    .sigmud-quick-card i { font-size: 1.25rem; color: #0284c7; }
+  </style>
+
+  <div class="sigmud-hero">
+    <div class="sigmud-hero-left">
+      <div class="sigmud-hero-logo">
+        <img th:src="@{/imagenes/logo.png}" alt="Escudo Carmen Alto">
+      </div>
+      <div>
+        <span class="sigmud-hero-eyebrow">MUNICIPALIDAD DISTRITAL DE CARMEN ALTO</span>
+        <h2 class="sigmud-hero-title">Bienvenido, <span th:text="${nombreActual}">Usuario</span></h2>
+        <p class="sigmud-hero-sub">Perfil activo: <strong style="color: #93c5fd;" th:text="${rolActual}">ROL</strong> · SIGMUD</p>
+      </div>
+    </div>
+
+    <div class="sigmud-hero-actions">
+      <th:block th:if="${#strings.contains(rolActual, 'ADMIN')}">
+        <a th:href="@{/usuarios/nuevo}" class="btn" style="background: #ffffff; color: #0b1f3a; font-weight: 700;">
+          <i class="bi bi-person-plus-fill"></i> Nuevo Usuario
+        </a>
+        <a th:href="@{/reportes}" class="btn" style="background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.28);">
+          <i class="bi bi-bar-chart-line-fill"></i> Ver Reportes
+        </a>
+      </th:block>
+    </div>
+  </div>
+
+  <div class="sigmud-kpi-grid">
+    <div class="sigmud-kpi-card">
+      <div>
+        <div class="sigmud-kpi-val" th:text="${totalTramites != null ? totalTramites : 0}">0</div>
+        <div class="sigmud-kpi-lbl">Trámites Registrados</div>
+      </div>
+      <div class="sigmud-kpi-ico"><i class="bi bi-file-earmark-text"></i></div>
+    </div>
+    <div class="sigmud-kpi-card">
+      <div>
+        <div class="sigmud-kpi-val" th:text="${totalCitas != null ? totalCitas : 0}">0</div>
+        <div class="sigmud-kpi-lbl">Citas Programadas</div>
+      </div>
+      <div class="sigmud-kpi-ico"><i class="bi bi-calendar-check"></i></div>
+    </div>
+    <div class="sigmud-kpi-card">
+      <div>
+        <div class="sigmud-kpi-val" th:text="${totalContribuyentes != null ? totalContribuyentes : 0}">0</div>
+        <div class="sigmud-kpi-lbl">Contribuyentes Activos</div>
+      </div>
+      <div class="sigmud-kpi-ico"><i class="bi bi-people"></i></div>
+    </div>
+    <div class="sigmud-kpi-card">
+      <div>
+        <div class="sigmud-kpi-val" th:text="${totalReclamos != null ? totalReclamos : 0}">0</div>
+        <div class="sigmud-kpi-lbl">Reclamos en Seguimiento</div>
+      </div>
+      <div class="sigmud-kpi-ico"><i class="bi bi-megaphone"></i></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="bi bi-grid-fill"></i> Módulos Habilitados para tu Perfil</h3>
+    </div>
+
+    <div class="sigmud-quick-grid">
+      <th:block th:if="${#strings.contains(rolActual, 'ADMIN')}">
+        <a th:href="@{/usuarios}" class="sigmud-quick-card"><i class="bi bi-shield-lock-fill"></i><span>Usuarios</span></a>
+        <a th:href="@{/reportes}" class="sigmud-quick-card"><i class="bi bi-bar-chart-line-fill"></i><span>Reportes</span></a>
+        <a th:href="@{/listados}" class="sigmud-quick-card"><i class="bi bi-card-checklist"></i><span>Listados</span></a>
+      </th:block>
+
+      <th:block th:if="${#strings.contains(rolActual, 'SECRETARIO') or #strings.contains(rolActual, 'MESA') or #strings.contains(rolActual, 'FUNCIONARIO')}">
+        <a th:href="@{/citas}" class="sigmud-quick-card"><i class="bi bi-calendar2-check-fill"></i><span>Citas</span></a>
+        <a th:href="@{/tramites}" class="sigmud-quick-card"><i class="bi bi-file-earmark-text-fill"></i><span>Trámites</span></a>
+        <a th:href="@{/contribuyentes}" class="sigmud-quick-card"><i class="bi bi-people-fill"></i><span>Contribuyentes</span></a>
+        <a th:href="@{/reclamos}" class="sigmud-quick-card"><i class="bi bi-megaphone-fill"></i><span>Reclamos</span></a>
+      </th:block>
+
+      <th:block th:if="${#strings.contains(rolActual, 'ALMACEN')}">
+        <a th:href="@{/almacen}" class="sigmud-quick-card"><i class="bi bi-box-seam-fill"></i><span>Almacén</span></a>
+      </th:block>
+
+      <th:block th:if="${#strings.contains(rolActual, 'INSPECTOR')}">
+        <a th:href="@{/mercado}" class="sigmud-quick-card"><i class="bi bi-shop-window"></i><span>Mercado</span></a>
+        <a th:href="@{/contribuyentes}" class="sigmud-quick-card"><i class="bi bi-people-fill"></i><span>Contribuyentes</span></a>
+      </th:block>
+
+      <th:block th:if="${#strings.contains(rolActual, 'CIUDADANO')}">
+        <a th:href="@{/ciudadano/mis-citas}" class="sigmud-quick-card"><i class="bi bi-calendar-event"></i><span>Mis Citas</span></a>
+        <a th:href="@{/ciudadano/mis-tramites}" class="sigmud-quick-card"><i class="bi bi-folder2-open"></i><span>Mis Trámites</span></a>
+        <a th:href="@{/ciudadano/mis-reclamos}" class="sigmud-quick-card"><i class="bi bi-chat-square-text"></i><span>Mis Reclamos</span></a>
+      </th:block>
+    </div>
+  </div>
+</section>
+</body>
+</html>

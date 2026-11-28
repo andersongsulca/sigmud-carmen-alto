@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Mis Citas', ~{::section})}">
+<body>
+<section>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i class="bi bi-calendar-check-fill"></i> Mis Citas Programadas</h3>
+        <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted);"
+           th:if="${usuarioActual != null}">
+          Ciudadano: <strong th:text="${usuarioActual.nombreCompleto}">Ciudadano</strong>
+        </p>
+      </div>
+      <input type="text" id="tableSearch" placeholder="Buscar cita o motivo..." style="width: 240px;">
+    </div>
+
+    <div th:if="${error != null}"
+         th:text="${error}"
+         style="background: #fee2e2; color: #991b1b; padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600;">
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y Hora</th>
+            <th>Contribuyente</th>
+            <th>Motivo</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${citas}">
+            <td th:text="${c.fechaHora != null ? #temporals.format(c.fechaHora, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+            <td th:text="${(c.contribuyente != null and c.contribuyente.razonSocial != null) ? c.contribuyente.razonSocial : '-'}">-</td>
+            <td th:text="${c.motivo != null ? c.motivo : '-'}">-</td>
+            <td>
+              <span class="badge badge-info"
+                    th:text="${c.estado != null ? c.estado.name() : 'PROGRAMADA'}">PROGRAMADA</span>
+            </td>
+          </tr>
+          <tr th:if="${citas == null or #lists.isEmpty(citas)}">
+            <td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              No tienes citas registradas.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

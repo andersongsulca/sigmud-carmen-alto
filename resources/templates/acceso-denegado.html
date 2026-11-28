@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso Restringido | SIGMUD Carmen Alto</title>
+  <link rel="icon" type="image/png" th:href="@{/imagenes/logo.png}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <div class="login-viewport"
+       th:style="'background: linear-gradient(135deg, rgba(6,10,18,0.72) 0%, rgba(11,17,32,0.68) 100%), url(' + @{/imagenes/fondo.png} + ') center center / cover no-repeat fixed;'">
+    <div class="login-card" style="text-align: center; padding: 2.5rem 2rem;">
+      <div class="login-crest">
+        <img th:src="@{/imagenes/logo.png}" alt="Logo Carmen Alto">
+      </div>
+      <span class="badge badge-warning" style="margin-bottom: 0.8rem;">
+        <i class="bi bi-shield-lock-fill"></i> Permisos Insuficientes
+      </span>
+      <h1 style="font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Acceso Denegado</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.75rem;">
+        Tu perfil de usuario no cuenta con autorización para ingresar a este módulo municipal.
+      </p>
+      <a th:href="@{/dashboard}" class="btn btn-gold">
+        <i class="bi bi-arrow-left"></i> Regresar al Inicio
+      </a>
+    </div>
+  </div>
+</body>
+</html>

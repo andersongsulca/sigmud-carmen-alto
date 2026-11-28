@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Registrar Nuevo Trámite', ~{::section})}">
+<body>
+<section>
+  <div class="card" style="max-width: 780px; margin: 0 auto;">
+    <div class="card-header">
+      <h3 class="card-title"><i class="bi bi-file-earmark-plus-fill"></i> Nuevo Expediente / Trámite</h3>
+      <a th:href="@{/tramites}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver
+      </a>
+    </div>
+
+    <form th:action="@{/tramites/guardar}" method="post">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="contribuyenteId">Contribuyente / Solicitante *</label>
+          <select id="contribuyenteId" name="contribuyenteId" required>
+            <option value="">Seleccione un contribuyente</option>
+            <option th:each="c : ${contribuyentes}" th:value="${c.id}"
+                    th:text="${c.documento + ' - ' + c.razonSocialONombre}">Contribuyente</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 1rem;">
+        <label for="descripcion">Descripción / Detalle de Solicitud *</label>
+        <textarea id="descripcion" name="descripcion" rows="4" maxlength="500"
+                  placeholder="Introducir detalle del expediente" required></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <a th:href="@{/tramites}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save-fill"></i> Registrar Trámite
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+</body>
+</html>

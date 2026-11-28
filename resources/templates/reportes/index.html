@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Reportes Estadísticos', ~{::section})}">
+<body>
+<section>
+  <!-- Resumen General con Botón Ver en cada Indicador -->
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-header">
+      <h3 class="card-title"><i class="bi bi-bar-chart-line-fill"></i> Consolidado Estadístico Municipal</h3>
+      <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">
+        <i class="bi bi-printer-fill"></i> Imprimir Reporte
+      </button>
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom: 0;">
+      <!-- Total Trámites -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-value" th:text="${totalTramites != null ? totalTramites : 0}">0</div>
+            <div class="kpi-label">Total Trámites</div>
+          </div>
+          <div class="kpi-icon"><i class="bi bi-file-earmark-text"></i></div>
+        </div>
+        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+          <a th:href="@{/listados(tipo='tramites')}" class="btn btn-secondary btn-sm" style="width: 100%;">
+            <i class="bi bi-eye-fill"></i> Ver detalle de trámites
+          </a>
+        </div>
+      </div>
+
+      <!-- Total Citas -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-value" th:text="${totalCitas != null ? totalCitas : 0}">0</div>
+            <div class="kpi-label">Total Citas</div>
+          </div>
+          <div class="kpi-icon"><i class="bi bi-calendar-check"></i></div>
+        </div>
+        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+          <a th:href="@{/listados(tipo='citas')}" class="btn btn-secondary btn-sm" style="width: 100%;">
+            <i class="bi bi-eye-fill"></i> Ver detalle de citas
+          </a>
+        </div>
+      </div>
+
+      <!-- Total Contribuyentes -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-value" th:text="${totalContribuyentes != null ? totalContribuyentes : 0}">0</div>
+            <div class="kpi-label">Total Contribuyentes</div>
+          </div>
+          <div class="kpi-icon"><i class="bi bi-people"></i></div>
+        </div>
+        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+          <a th:href="@{/listados(tipo='contribuyentes')}" class="btn btn-secondary btn-sm" style="width: 100%;">
+            <i class="bi bi-eye-fill"></i> Ver contribuyentes
+          </a>
+        </div>
+      </div>
+
+      <!-- Total Reclamos -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-value" th:text="${totalReclamos != null ? totalReclamos : 0}">0</div>
+            <div class="kpi-label">Total Reclamos</div>
+          </div>
+          <div class="kpi-icon"><i class="bi bi-megaphone"></i></div>
+        </div>
+        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+          <a th:href="@{/listados(tipo='reclamos')}" class="btn btn-secondary btn-sm" style="width: 100%;">
+            <i class="bi bi-eye-fill"></i> Ver detalle de reclamos
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Desglose por Área -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="bi bi-table"></i> Resumen Operativo por Área Municipal</h3>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Área Municipal</th>
+            <th>Indicador</th>
+            <th>Total Registrado</th>
+            <th style="text-align: right;">Consulta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mesa de Partes y Trámites</strong></td>
+            <td>Expedientes documentarios</td>
+            <td th:text="${totalTramites != null ? totalTramites : 0}">0</td>
+            <td style="text-align: right;">
+              <a th:href="@{/listados(tipo='tramites')}" class="btn btn-primary btn-sm">
+                <i class="bi bi-eye"></i> Ver
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Atención al Ciudadano</strong></td>
+            <td>Citas programadas</td>
+            <td th:text="${totalCitas != null ? totalCitas : 0}">0</td>
+            <td style="text-align: right;">
+              <a th:href="@{/listados(tipo='citas')}" class="btn btn-primary btn-sm">
+                <i class="bi bi-eye"></i> Ver
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Administración Tributaria</strong></td>
+            <td>Contribuyentes registrados</td>
+            <td th:text="${totalContribuyentes != null ? totalContribuyentes : 0}">0</td>
+            <td style="text-align: right;">
+              <a th:href="@{/listados(tipo='contribuyentes')}" class="btn btn-primary btn-sm">
+                <i class="bi bi-eye"></i> Ver
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Libro de Reclamaciones</strong></td>
+            <td>Reclamos ingresados</td>
+            <td th:text="${totalReclamos != null ? totalReclamos : 0}">0</td>
+            <td style="text-align: right;">
+              <a th:href="@{/listados(tipo='reclamos')}" class="btn btn-primary btn-sm">
+                <i class="bi bi-eye"></i> Ver
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

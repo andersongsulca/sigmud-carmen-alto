@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Gestión de Usuarios', ~{::section})}">
+<body>
+<section>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="bi bi-shield-lock-fill"></i> Usuarios del Sistema</h3>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+        <input type="text" id="tableSearch" placeholder="Buscar por usuario, nombre o rol..." style="width: 260px;">
+        <a th:href="@{/usuarios/nuevo}" class="btn btn-primary">
+          <i class="bi bi-person-plus-fill"></i> Nuevo Usuario
+        </a>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Nombre Completo</th>
+            <th>Rol Asignado</th>
+            <th>Estado</th>
+            <th style="text-align: right;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="u : ${usuarios}">
+            <td th:text="${u.id}">1</td>
+            <td><strong th:text="${u.username}">admin</strong></td>
+            <td th:text="${u.nombreCompleto != null ? u.nombreCompleto : '-'}">Administrador</td>
+            <td>
+              <span class="badge badge-info" th:text="${u.rol != null ? u.rol.nombre : 'SIN ROL'}">ADMIN</span>
+            </td>
+            <td>
+              <span th:if="${u.activo}" class="badge badge-success">
+                <i class="bi bi-check-circle-fill"></i> Activo
+              </span>
+              <span th:unless="${u.activo}" class="badge badge-danger">
+                <i class="bi bi-x-circle-fill"></i> Inactivo
+              </span>
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              <a th:href="@{/usuarios/editar/{id}(id=${u.id})}" class="btn btn-secondary btn-sm" title="Editar usuario">
+                <i class="bi bi-pencil-square"></i> Editar
+              </a>
+              <a th:href="@{/usuarios/toggle/{id}(id=${u.id})}"
+                 class="btn btn-sm"
+                 th:classappend="${u.activo ? 'btn-danger' : 'btn-primary'}"
+                 onclick="return confirm('¿Deseas cambiar el estado de acceso de este usuario?');">
+                <i class="bi" th:classappend="${u.activo ? 'bi-person-x' : 'bi-person-check'}"></i>
+                <span th:text="${u.activo ? 'Desactivar' : 'Activar'}">Estado</span>
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(usuarios)}">
+            <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              No hay usuarios registrados en el sistema.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

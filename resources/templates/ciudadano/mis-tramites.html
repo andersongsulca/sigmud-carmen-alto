@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Mis Trámites', ~{::section})}">
+<body>
+<section>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i class="bi bi-file-earmark-text-fill"></i> Mis Trámites Documentarios</h3>
+        <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted);"
+           th:if="${usuarioActual != null}">
+          Ciudadano: <strong th:text="${usuarioActual.nombreCompleto}">Ciudadano</strong>
+        </p>
+      </div>
+      <input type="text" id="tableSearch" placeholder="Buscar código o descripción..." style="width: 240px;">
+    </div>
+
+    <div th:if="${error != null}"
+         th:text="${error}"
+         style="background: #fee2e2; color: #991b1b; padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600;">
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Contribuyente</th>
+            <th>Fecha Inicio</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="t : ${tramites}">
+            <td><strong th:text="${t.codigo != null ? t.codigo : t.id}">TRM-001</strong></td>
+            <td th:text="${(t.contribuyente != null and t.contribuyente.razonSocial != null) ? t.contribuyente.razonSocial : '-'}">-</td>
+            <td th:text="${t.fechaInicio != null ? #temporals.format(t.fechaInicio, 'dd/MM/yyyy') : '-'}">-</td>
+            <td th:text="${t.descripcion != null ? t.descripcion : '-'}">-</td>
+            <td>
+              <span class="badge badge-info"
+                    th:text="${t.estado != null ? t.estado.name() : 'INICIADO'}">INICIADO</span>
+            </td>
+          </tr>
+          <tr th:if="${tramites == null or #lists.isEmpty(tramites)}">
+            <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              No tienes trámites registrados.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

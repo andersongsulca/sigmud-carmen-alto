@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Mi Perfil', ~{::section})}">
+<body>
+<section th:with="u=${usuario != null ? usuario : session.usuario}">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem; align-items: start;">
+
+    <!-- Tarjeta Izquierda: Vista de Foto de Perfil y Credencial -->
+    <div class="card" style="text-align: center;">
+      <div style="width: 124px; height: 124px; margin: 0 auto 1rem;">
+        <img id="previewFoto"
+             th:src="${u != null and u.foto != null and u.foto != '' ? u.foto : '/imagenes/logo.png'}"
+             onerror="this.src='/imagenes/logo.png'"
+             alt="Foto de Perfil"
+             style="width: 124px; height: 124px; border-radius: 50%; object-fit: cover; border: 3px solid var(--navy-900); background: #f8fafc;">
+      </div>
+
+      <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--navy-900);"
+          th:text="${u != null and u.nombreCompleto != null ? u.nombreCompleto : 'Usuario Institucional'}">
+        Usuario Institucional
+      </h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;"
+         th:text="${u != null ? u.username : ''}">
+        usuario@carmenalto.gob.pe
+      </p>
+
+      <div style="margin-top: 0.85rem;">
+        <span class="badge badge-info"
+              th:text="${u != null and u.rol != null ? u.rol.nombre : 'PERFIL ACTIVO'}">
+          ROL
+        </span>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.35rem 0;">
+
+      <div style="text-align: left; font-size: 0.84rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.55rem;">
+        <div><strong style="color: var(--navy-900);">Entidad:</strong> Municipalidad Distrital de Carmen Alto</div>
+        <div><strong style="color: var(--navy-900);">Estado de Cuenta:</strong> <span style="color: var(--success); font-weight: 700;">Activa</span></div>
+      </div>
+    </div>
+
+    <!-- Tarjeta Derecha: Formulario con UNA ÚNICA opción de subir foto -->
+    <div class="card" style="grid-column: span 2;">
+      <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-person-lines-fill"></i> Actualizar Mis Datos Personales</h3>
+      </div>
+
+      <form th:action="@{/perfil/actualizar}" method="post" enctype="multipart/form-data">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="perfilCorreo">Correo Institucional (Solo lectura)</label>
+            <input type="text" id="perfilCorreo"
+                   th:value="${u != null ? u.username : ''}"
+                   readonly
+                   style="background: #f1f5f9; color: var(--text-muted); cursor: not-allowed;">
+          </div>
+
+          <div class="form-group">
+            <label for="perfilNombre">Nombres y Apellidos *</label>
+            <input type="text" id="perfilNombre" name="nombreCompleto"
+                   th:value="${u != null ? u.nombreCompleto : ''}"
+                   placeholder="Introducir nombres y apellidos"
+                   required>
+          </div>
+
+          <div class="form-group">
+            <label for="perfilNuevaPass">Nueva Contraseña</label>
+            <div class="input-icon-wrap">
+              <input type="password" id="perfilNuevaPass" name="nuevaPassword"
+                     placeholder="Dejar en blanco para mantener la actual"
+                     minlength="6"
+                     style="padding-left: 0.95rem;">
+              <button type="button" class="toggle-pass-btn" onclick="togglePassword('perfilNuevaPass', this)" aria-label="Mostrar contraseña">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputFoto">Fotografía de Perfil (JPG o PNG)</label>
+            <input type="file" id="inputFoto" name="archivoFoto" accept="image/*"
+                   onchange="previsualizarImagen(this)"
+                   style="padding: 0.5rem; background: #ffffff; cursor: pointer;">
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+          <a th:href="@{/dashboard}" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save-fill"></i> Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function previsualizarImagen(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('previewFoto').src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+  </script>
+</section>
+</body>
+</html>

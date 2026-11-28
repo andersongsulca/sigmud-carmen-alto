@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(${contribuyente != null and contribuyente.id != null ? 'Editar Contribuyente' : 'Nuevo Contribuyente'}, ~{::section})}">
+<body>
+<section>
+  <div class="card" style="max-width: 780px; margin: 0 auto;">
+    <div class="card-header">
+      <h3 class="card-title">
+        <i class="bi bi-person-vcard-fill"></i>
+        <span th:text="${contribuyente != null and contribuyente.id != null ? 'Modificar Datos del Contribuyente' : 'Registrar Nuevo Contribuyente'}">Contribuyente</span>
+      </h3>
+      <a th:href="@{/contribuyentes}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver
+      </a>
+    </div>
+
+    <form th:action="@{/contribuyentes/guardar}" method="post" id="formContribuyente">
+      <input type="hidden" name="id" th:if="${contribuyente != null and contribuyente.id != null}" th:value="${contribuyente.id}">
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="tipoPersona">Tipo de Persona *</label>
+          <select id="tipoPersona" name="tipoPersona" onchange="configurarDocumento()" required>
+            <option value="NATURAL" th:selected="${contribuyente == null or contribuyente.tipoPersona == null or contribuyente.tipoPersona.name() == 'NATURAL'}">Persona Natural (DNI)</option>
+            <option value="JURIDICA" th:selected="${contribuyente != null and contribuyente.tipoPersona != null and contribuyente.tipoPersona.name() == 'JURIDICA'}">Persona Jurídica (RUC)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label id="labelDocumento" for="documento">Número de DNI (8 dígitos) *</label>
+          <input type="text" id="documento" name="documento"
+                 th:value="${contribuyente != null ? (contribuyente.dni != null and !#strings.isEmpty(contribuyente.dni) ? contribuyente.dni : contribuyente.ruc) : ''}"
+                 maxlength="8" inputmode="numeric"
+                 placeholder="Solo 8 dígitos" required>
+        </div>
+
+        <div class="form-group">
+          <label for="razonSocial">Nombres Completos o Razón Social *</label>
+          <input type="text" id="razonSocial" name="razonSocial"
+                 th:value="${contribuyente != null ? contribuyente.razonSocial : ''}"
+                 maxlength="150"
+                 oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9\s.,&-]/g, '')"
+                 placeholder="Introducir nombres o razón social" required>
+        </div>
+
+        <div class="form-group">
+          <label for="telefono">Teléfono / Celular (9 dígitos)</label>
+          <input type="text" id="telefono" name="telefono"
+                 th:value="${contribuyente != null ? contribuyente.telefono : ''}"
+                 maxlength="9" inputmode="numeric"
+                 oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 9)"
+                 placeholder="Ej: 987654321">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Correo Electrónico</label>
+          <input type="email" id="email" name="email"
+                 th:value="${contribuyente != null ? contribuyente.email : ''}"
+                 maxlength="100"
+                 placeholder="ejemplo@correo.com">
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="direccion">Dirección Domiciliaria o Fiscal *</label>
+          <input type="text" id="direccion" name="direccion"
+                 th:value="${contribuyente != null ? contribuyente.direccion : ''}"
+                 maxlength="200"
+                 placeholder="Introducir dirección en Carmen Alto" required>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <a th:href="@{/contribuyentes}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save-fill"></i> Guardar Contribuyente
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function configurarDocumento() {
+      const tipo = document.getElementById('tipoPersona').value;
+      const inputDoc = document.getElementById('documento');
+      const labelDoc = document.getElementById('labelDocumento');
+      const maxLen = (tipo === 'JURIDICA') ? 11 : 8;
+
+      labelDoc.textContent = (tipo === 'JURIDICA')
+        ? 'Número de RUC (11 dígitos) *'
+        : 'Número de DNI (8 dígitos) *';
+
+      inputDoc.maxLength = maxLen;
+      inputDoc.placeholder = (tipo === 'JURIDICA') ? 'Solo 11 dígitos' : 'Solo 8 dígitos';
+      inputDoc.value = inputDoc.value.replace(/[^0-9]/g, '').slice(0, maxLen);
+    }
+
+    document.getElementById('documento').addEventListener('input', function () {
+      const maxLen = (document.getElementById('tipoPersona').value === 'JURIDICA') ? 11 : 8;
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, maxLen);
+    });
+
+    document.addEventListener('DOMContentLoaded', configurarDocumento);
+  </script>
+</section>
+</body>
+</html>

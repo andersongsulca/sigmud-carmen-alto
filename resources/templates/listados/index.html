@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Listados y Reportes Detallados', ~{::section})}">
+<body>
+<section th:with="tipoActual=${tipo != null ? tipo : 'todos'},
+                  esDetalleReporte=${tipo != null and tipo != 'todos'}">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <i class="bi bi-card-checklist"></i>
+        <span th:if="${tipoActual == 'tramites'}">Reporte Individual: Trámites Documentarios</span>
+        <span th:if="${tipoActual == 'citas'}">Reporte Individual: Citas Programadas</span>
+        <span th:if="${tipoActual == 'contribuyentes'}">Reporte Individual: Padrón de Contribuyentes</span>
+        <span th:if="${tipoActual == 'reclamos'}">Reporte Individual: Libro de Reclamaciones</span>
+        <span th:if="${tipoActual == 'todos'}">Padrones y Listados Generales</span>
+      </h3>
+
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+        <input type="text" id="tableSearch" placeholder="Filtrar registros..." style="width: 240px;">
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">
+          <i class="bi bi-printer-fill"></i> Imprimir
+        </button>
+        <a th:if="${esDetalleReporte}" th:href="@{/reportes}" class="btn btn-secondary btn-sm">
+          <i class="bi bi-arrow-left"></i> Volver a Reportes
+        </a>
+      </div>
+    </div>
+
+    <!-- Pestañas visibles SOLO en la vista general /listados -->
+    <div th:if="${!esDetalleReporte}" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+      <a th:href="@{/listados}" class="btn btn-sm btn-primary">
+        <i class="bi bi-grid-fill"></i> Todos los Padrones
+      </a>
+      <a th:href="@{/listados(tipo='tramites')}" class="btn btn-sm btn-secondary">
+        <i class="bi bi-file-earmark-text"></i> Solo Trámites
+      </a>
+      <a th:href="@{/listados(tipo='citas')}" class="btn btn-sm btn-secondary">
+        <i class="bi bi-calendar-check"></i> Solo Citas
+      </a>
+      <a th:href="@{/listados(tipo='contribuyentes')}" class="btn btn-sm btn-secondary">
+        <i class="bi bi-people"></i> Solo Contribuyentes
+      </a>
+      <a th:href="@{/listados(tipo='reclamos')}" class="btn btn-sm btn-secondary">
+        <i class="bi bi-megaphone"></i> Solo Reclamos
+      </a>
+    </div>
+
+    <!-- 1. Listado de Trámites -->
+    <div th:if="${(tipoActual == 'todos' or tipoActual == 'tramites') and tramites != null}" style="margin-bottom: 1.75rem;">
+      <h4 th:if="${!esDetalleReporte}" style="font-size: 0.95rem; color: var(--navy-900); margin-bottom: 0.75rem;">
+        <i class="bi bi-file-earmark-text-fill" style="color: var(--sky-600);"></i> Listado de Trámites
+      </h4>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Descripción</th>
+              <th>Contribuyente / Solicitante</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="t : ${tramites}">
+              <td><strong th:text="${t.codigo != null ? t.codigo : t.id}">TRM-001</strong></td>
+              <td th:text="${t.descripcion != null ? t.descripcion : '-'}">Descripción</td>
+              <td th:text="${t.contribuyente != null ? t.contribuyente.razonSocialONombre : '-'}">Solicitante</td>
+              <td><span class="badge badge-info" th:text="${t.estado != null ? t.estado.name() : 'INICIADO'}">ESTADO</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(tramites)}">
+              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No hay trámites registrados en el sistema.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Listado de Citas -->
+    <div th:if="${(tipoActual == 'todos' or tipoActual == 'citas') and citas != null}" style="margin-bottom: 1.75rem;">
+      <h4 th:if="${!esDetalleReporte}" style="font-size: 0.95rem; color: var(--navy-900); margin-bottom: 0.75rem;">
+        <i class="bi bi-calendar2-check-fill" style="color: var(--sky-600);"></i> Listado de Citas
+      </h4>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Contribuyente / Ciudadano</th>
+              <th>Fecha y Hora</th>
+              <th>Motivo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${citas}">
+              <td th:text="${c.id}">1</td>
+              <td th:text="${c.contribuyente != null ? c.contribuyente.razonSocialONombre : '-'}">Ciudadano</td>
+              <td th:text="${c.fechaHora != null ? #temporals.format(c.fechaHora, 'dd/MM/yyyy HH:mm') : '-'}">Fecha</td>
+              <td th:text="${c.motivo != null ? c.motivo : '-'}">Motivo</td>
+              <td><span class="badge badge-info" th:text="${c.estado != null ? c.estado.name() : 'PROGRAMADA'}">ESTADO</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(citas)}">
+              <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No hay citas programadas en el sistema.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Listado de Contribuyentes -->
+    <div th:if="${(tipoActual == 'todos' or tipoActual == 'contribuyentes') and contribuyentes != null}" style="margin-bottom: 1.75rem;">
+      <h4 th:if="${!esDetalleReporte}" style="font-size: 0.95rem; color: var(--navy-900); margin-bottom: 0.75rem;">
+        <i class="bi bi-people-fill" style="color: var(--sky-600);"></i> Padrón de Contribuyentes
+      </h4>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>DNI / RUC</th>
+              <th>Nombres / Razón Social</th>
+              <th>Dirección</th>
+              <th>Teléfono</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="co : ${contribuyentes}">
+              <td><strong th:text="${co.documento != null and !#strings.isEmpty(co.documento) ? co.documento : '-'}">00000000</strong></td>
+              <td th:text="${co.razonSocialONombre != null ? co.razonSocialONombre : '-'}">Nombre</td>
+              <td th:text="${co.direccion != null ? co.direccion : '-'}">Dirección</td>
+              <td th:text="${co.telefono != null ? co.telefono : '-'}">-</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(contribuyentes)}">
+              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No hay contribuyentes registrados en el sistema.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Listado de Reclamos -->
+    <div th:if="${(tipoActual == 'todos' or tipoActual == 'reclamos') and reclamos != null}">
+      <h4 th:if="${!esDetalleReporte}" style="font-size: 0.95rem; color: var(--navy-900); margin-bottom: 0.75rem;">
+        <i class="bi bi-megaphone-fill" style="color: var(--sky-600);"></i> Registro de Reclamos
+      </h4>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Contribuyente</th>
+              <th>Descripción</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${reclamos}">
+              <td><strong th:text="${r.id}">1</strong></td>
+              <td th:text="${r.contribuyente != null ? r.contribuyente.razonSocialONombre : '-'}">Contribuyente</td>
+              <td th:text="${r.descripcion != null ? r.descripcion : '-'}">Descripción</td>
+              <td><span class="badge badge-warning" th:text="${r.estado != null ? r.estado.name() : 'REGISTRADO'}">ESTADO</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reclamos)}">
+              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No hay reclamos registrados en el sistema.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

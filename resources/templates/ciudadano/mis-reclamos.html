@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Mis Reclamos', ~{::section})}">
+<body>
+<section>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i class="bi bi-chat-left-dots-fill"></i> Mis Reclamos Registrados</h3>
+        <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted);"
+           th:if="${usuarioActual != null}">
+          Ciudadano: <strong th:text="${usuarioActual.nombreCompleto}">Ciudadano</strong>
+        </p>
+      </div>
+      <input type="text" id="tableSearch" placeholder="Buscar reclamo o respuesta..." style="width: 240px;">
+    </div>
+
+    <div th:if="${error != null}"
+         th:text="${error}"
+         style="background: #fee2e2; color: #991b1b; padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600;">
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Contribuyente</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Respuesta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="r : ${reclamos}">
+            <td th:text="${r.fecha != null ? #temporals.format(r.fecha, 'dd/MM/yyyy') : '-'}">-</td>
+            <td th:text="${(r.contribuyente != null and r.contribuyente.razonSocial != null) ? r.contribuyente.razonSocial : '-'}">-</td>
+            <td th:text="${r.descripcion != null ? r.descripcion : '-'}">-</td>
+            <td>
+              <span class="badge badge-warning"
+                    th:text="${r.estado != null ? r.estado.name() : 'REGISTRADO'}">REGISTRADO</span>
+            </td>
+            <td th:text="${(r.respuesta != null and !#strings.isEmpty(r.respuesta)) ? r.respuesta : 'Sin respuesta'}">Sin respuesta</td>
+          </tr>
+          <tr th:if="${reclamos == null or #lists.isEmpty(reclamos)}">
+            <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              No tienes reclamos registrados.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>
