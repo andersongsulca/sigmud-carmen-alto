@@ -1,0 +1,87 @@
+========================================================================
+SIGMUD - Sistema de Gestion Municipal Distrital
+Municipalidad Distrital de Carmen Alto (Huamanga - Ayacucho)
+========================================================================
+
+CONTENIDO DE ESTE ZIP
+---------------------
+  pom.xml .................... proyecto Maven (Spring Boot 3.2.5, Java 17)
+  src\ ....................... codigo fuente (Java + Thymeleaf + CSS/JS)
+  database\................... scripts SQL listos para importar
+       SIGMUD_POSTGRES.sql ... PostgreSQL  (el que usa ahora mismo)
+       SIGMUD_MYSQL_8.sql .... MySQL 8.0   (perfil "mysql")
+  ejecutable\sigmud-1.0.0.jar proyecto YA COMPILADO: corre sin Maven
+  README.md .................. documentacion completa
+  .vscode\ ................... configuracion de VS Code (F5, tareas)
+
+
+OPCION 1 - IMPORTAR EN VS CODE (recomendado)
+---------------------------------------------
+  1. Descomprime el ZIP en una carpeta corta, p. ej. C:\SIGMUD
+  2. VS Code: File > Open Folder... > elige esa carpeta
+  3. Si pregunta "Import Java projects / Add files to classpath" > Yes
+     (necesita la extension "Extension Pack for Java"; se sugiere sola
+      al abrir la carpeta: Ctrl+Shift+X > instala "vscjava.vscode-java-pack")
+  4. Ejecuta: F5  (configuracion "SIGMUD - Spring Boot" de .vscode\launch.json)
+     o en la terminal:  mvnw.cmd spring-boot:run   /   mvn spring-boot:run
+  5. Abre  http://localhost:8080/login   con  admin / admin123
+
+
+OPCION 2 - SIN MAVEN, SOLO JAVA (el jar ya viene compilado)
+-----------------------------------------------------------
+  cd C:\SIGMUD\ejecutable
+  java -jar sigmud-1.0.0.jar
+
+  Requiere JDK 17 o superior en el PATH.
+
+
+BASE DE DATOS (PostgreSQL es la configuracion por defecto)
+----------------------------------------------------------
+  Credenciales actuales en src\main\resources\application.properties:
+      url      = jdbc:postgresql://localhost:5433/sigmud_carmenalto
+      usuario  = postgres
+      clave    = root
+
+  1. Crear la base UNA sola vez (PostgreSQL no la crea automaticamente):
+         psql -U postgres -p 5433 -c "CREATE DATABASE sigmud_carmenalto"
+     o desde pgAdmin: Databases > Create > Database... > sigmud_carmenalto
+  2. Nada mas. Al arrancar, Spring Boot ejecuta
+     src\main\resources\db\schema-postgres.sql: crea las 9 tablas y
+     mete los datos de prueba. Es idempotente, puedes reiniciar cuando quieras.
+
+  Si prefieres importar todo tu mismo con SQL, usa database\SIGMUD_POSTGRES.sql
+         psql -U postgres -p 5433 -f database\SIGMUD_POSTGRES.sql
+
+  Si tu PostgreSQL esta en otro puerto/usuario/clave, edita application.properties.
+
+  Para MySQL en lugar de PostgreSQL:
+         java -jar sigmud-1.0.0.jar --spring.profiles.active=mysql
+  (crea la base con database\SIGMUD_MYSQL_8.sql, o dejala que se cree sola)
+
+  Sin ninguna base instalada (demo rapida con H2 en archivo):
+         java -jar sigmud-1.0.0.jar --spring.profiles.active=h2
+
+
+VOLVER A DATOS DE FABRICA
+-------------------------
+  1. Detener la aplicacion (Ctrl+C).
+  2. Borrar y recrear la base:
+         dropdb -U postgres -p 5433 --if-exists sigmud_carmenalto
+         psql  -U postgres -p 5433 -c "CREATE DATABASE sigmud_carmenalto WITH ENCODING 'UTF8'"
+  3. Volver a arrancar: Spring Boot recrea las 9 tablas y los datos de
+     prueba solos. (Con la app parada basta ejecutar database\SIGMUD_POSTGRES.sql
+     contra una base vacia para el mismo resultado.)
+
+SI DA ERROR
+-----------
+  "Port 8080 was already in use"
+      Otra app tuya ocupa el puerto. Mira quien:
+          netstat -ano | findstr :8080
+          tasklist /FI "PID eq <ese-pid>"
+      Solucion A: para esa app.  Solucion B: arranca con --server.port=8081
+  "FATAL: password authentication failed" / "No se puede conectar"
+      Ajusta spring.datasource.username / password / puerto en application.properties
+  "relation ... does not exist" al importar a mano
+      Importa contra la base sigmud_carmenalto, no contra postgres:
+          psql -U postgres -d sigmud_carmenalto -f ...
+========================================================================
